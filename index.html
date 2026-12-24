@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Тиражометр помогает рассчитать бюджет небольшой партии, сравнить сценарии спроса и оценить вклад предзаказов.">
+  <meta name="theme-color" content="#F6F1E7">
+  <title>Тиражометр — симулятор малых тиражей</title>
+  <link rel="icon" href="assets/mark.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#simulator">К расчёту</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="#top" aria-label="Тиражометр, главная">
+        <img class="brand-mark" src="assets/mark.png" alt="">
+        <img class="brand-word" src="assets/wordmark.png" alt="" width="149" height="23">
+      </a>
+      <nav aria-label="Разделы сайта">
+        <a href="#simulator">Симулятор</a>
+        <a href="#scenarios">Сценарии</a>
+        <a href="#preorders">Предзаказы</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="anchor-square"></span> Симулятор малых тиражей</p>
+        <h1 id="main-title">Сначала посчитай.<br>Потом выпускай.</h1>
+        <p class="intro">Оцените бюджет небольшой партии, сравните три сценария спроса и узнайте, сколько предзаказов покроют выпуск.</p>
+        <a class="button primary" href="#simulator">Рассчитать тираж <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid" id="art-grid"></div>
+      </div>
+    </section>
+
+    <noscript><p class="notice">Включите JavaScript в браузере, чтобы пользоваться симулятором.</p></noscript>
+    <form id="launch-form" novalidate>
+      <section id="simulator" aria-labelledby="sim-title">
+        <div class="section-heading">
+          <div class="heading-copy"><span class="step" aria-hidden="true">01</span><h2 id="sim-title">Симулятор партии</h2></div>
+          <button type="button" class="button secondary" id="restore-example">Вернуть пример</button>
+        </div>
+        <p class="section-intro">В форме уже есть условный пример. Введите свои значения, чтобы пересчитать запуск.</p>
+        <div class="sim-grid">
+          <div class="panel parameters">
+            <h3>Параметры выпуска</h3>
+            <div class="input-grid">
+              <div class="field"><label for="quantity">Тираж</label><div class="input-box"><input id="quantity" inputmode="numeric" value="50" maxlength="24" autocomplete="off" aria-describedby="quantity-error"><span aria-hidden="true">шт.</span></div><small id="quantity-error" class="error"></small></div>
+              <div class="field"><label for="price">Цена продажи за штуку</label><div class="input-box"><input id="price" inputmode="decimal" value="1400" maxlength="24" autocomplete="off" aria-describedby="price-error"><span aria-hidden="true">₽</span></div><small id="price-error" class="error"></small></div>
+              <div class="field"><label for="unitCost">Производство за штуку</label><div class="input-box"><input id="unitCost" inputmode="decimal" value="600" maxlength="24" autocomplete="off" aria-describedby="unitCost-error"><span aria-hidden="true">₽</span></div><small id="unitCost-error" class="error"></small></div>
+              <div class="field"><label for="fixedCost">Постоянные расходы</label><div class="input-box"><input id="fixedCost" inputmode="decimal" value="8000" maxlength="24" autocomplete="off" aria-describedby="fixedCost-error"><span aria-hidden="true">₽</span></div><small id="fixedCost-error" class="error"></small></div>
+              <div class="field wide"><label for="sellingCost">Расходы на продажу за штуку</label><div class="input-box"><input id="sellingCost" inputmode="decimal" value="100" maxlength="24" autocomplete="off" aria-describedby="sellingCost-hint sellingCost-error"><span aria-hidden="true">₽</span></div><small id="sellingCost-hint" class="hint">Например, комиссия площадки или упаковка заказа.</small><small id="sellingCost-error" class="error"></small></div>
+            </div>
+          </div>
+          <div class="panel budget">
+            <span class="eyebrow">Экономика выпуска</span>
+            <dl class="budget-values">
+              <div><dt>Бюджет выпуска</dt><dd id="budget">—</dd></div>
+              <div><dt>Порог окупаемости</dt><dd id="threshold">—</dd></div>
+            </dl>
+            <p class="budget-note" id="threshold-note">Введите параметры выпуска.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="scenarios" aria-labelledby="scenario-title">
+        <div class="section-heading">
+          <div class="heading-copy"><span class="step" aria-hidden="true">02</span><h2 id="scenario-title">Сценарии спроса</h2></div>
+        </div>
+        <p class="section-intro">Задайте ожидаемое число заказов. Выберите сценарий, чтобы увидеть его выручку, продажи и остатки.</p>
+        <fieldset class="demand-inputs">
+          <legend class="sr-only">Число заказов по сценариям</legend>
+          <div class="field"><label for="low">Низкий спрос</label><div class="input-box"><input id="low" inputmode="numeric" value="20" maxlength="24" autocomplete="off" aria-describedby="low-error"><span aria-hidden="true">шт.</span></div><small id="low-error" class="error"></small></div>
+          <div class="field"><label for="base">Базовый спрос</label><div class="input-box"><input id="base" inputmode="numeric" value="35" maxlength="24" autocomplete="off" aria-describedby="base-error"><span aria-hidden="true">шт.</span></div><small id="base-error" class="error"></small></div>
+          <div class="field"><label for="high">Высокий спрос</label><div class="input-box"><input id="high" inputmode="numeric" value="50" maxlength="24" autocomplete="off" aria-describedby="high-error"><span aria-hidden="true">шт.</span></div><small id="high-error" class="error"></small></div>
+        </fieldset>
+        <p class="notice" id="scenario-notice" hidden></p>
+        <fieldset id="scenario-choices" class="scenario-choices">
+          <legend class="sr-only">Сценарий для подробного просмотра</legend>
+          <label class="choice"><input class="sr-only" type="radio" name="scenario" value="low"><span class="choice-name">Низкий <span class="indicator" aria-hidden="true"></span></span><strong id="low-result">—</strong><span id="low-stock"></span></label>
+          <label class="choice"><input class="sr-only" type="radio" name="scenario" value="base" checked><span class="choice-name">Базовый <span class="indicator" aria-hidden="true"></span></span><strong id="base-result">—</strong><span id="base-stock"></span></label>
+          <label class="choice"><input class="sr-only" type="radio" name="scenario" value="high"><span class="choice-name">Высокий <span class="indicator" aria-hidden="true"></span></span><strong id="high-result">—</strong><span id="high-stock"></span></label>
+        </fieldset>
+        <div class="panel scenario-detail" id="scenario-detail">
+          <div class="detail-heading"><h3 id="detail-title">Базовый сценарий</h3><span class="detail-context" id="detail-demand"></span></div>
+          <div class="stock-bar" id="stock-bar" aria-hidden="true"></div>
+          <ul class="legend">
+            <li><i class="swatch reserved"></i>Предзаказы <strong id="detail-reserved">—</strong></li>
+            <li><i class="swatch sold"></i>Прочие продажи <strong id="detail-sold">—</strong></li>
+            <li><i class="swatch unsold"></i>Остаток <strong id="detail-stock">—</strong></li>
+          </ul>
+          <dl class="detail-metrics">
+            <div><dt>Выручка</dt><dd id="detail-revenue">—</dd></div>
+            <div><dt>Расходы на продажи</dt><dd id="detail-expense">—</dd></div>
+            <div><dt>Себестоимость остатка</dt><dd id="detail-stock-cost">—</dd></div>
+            <div><dt>Денежный результат</dt><dd id="detail-net">—</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="preorders" aria-labelledby="pre-title">
+        <div class="section-heading">
+          <div class="heading-copy"><span class="step" aria-hidden="true">03</span><h2 id="pre-title">Предзаказы</h2></div>
+        </div>
+        <p class="section-intro">Проверьте, какую часть бюджета выпуска покроют оплаченные заказы.</p>
+        <div class="pre-grid">
+          <div class="panel parameters">
+            <div class="field"><label for="preorderCount">Подтверждённые предзаказы</label><div class="input-box"><input id="preorderCount" inputmode="numeric" value="0" maxlength="24" autocomplete="off" aria-describedby="preorderCount-error preorder-hint"><span aria-hidden="true">шт.</span></div><small id="preorderCount-error" class="error"></small></div>
+            <button type="button" class="text-button" id="pre-demo"><span id="pre-demo-label">Подставить 25 предзаказов</span> <span aria-hidden="true">↗</span></button>
+            <p id="preorder-hint" class="hint">В модели каждый предзаказ полностью оплачен. Расходы на продажу вычитаются сразу.</p>
+          </div>
+          <div class="panel preorder-summary">
+            <dl class="detail-metrics">
+              <div><dt>Чистое поступление до выпуска</dt><dd id="pre-cash">—</dd></div>
+              <div><dt>Нужно добавить к бюджету</dt><dd id="pre-gap">—</dd></div>
+              <div><dt>Предзаказов для покрытия</dt><dd id="pre-target">—</dd></div>
+            </dl>
+            <p class="hint" id="pre-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <p class="sr-only" id="announcement" role="status" aria-atomic="true"></p>
+    </form>
+
+    <details class="method">
+      <summary>Как устроен расчёт</summary>
+      <div class="method-body">
+        <p>Партия производится целиком. Бюджет выпуска равен постоянным расходам плюс себестоимость всей партии. Продажи ограничены тиражом. Подтверждённые предзаказы входят в продажи и задают нижнюю границу спроса.</p>
+        <p>Денежный результат равен выручке за вычетом бюджета выпуска и расходов на продажи. Порог окупаемости — минимальное целое число продаж, при котором результат равен нулю или выше.</p>
+        <p>Для предзаказов из полной оплаты вычитаются расходы на продажу. Минимум предзаказов рассчитывается по чистому поступлению с одного заказа. Дефицит — часть бюджета, которую ещё нужно профинансировать с учётом чистых поступлений.</p>
+        <p>Вы задаёте спрос самостоятельно. Модель исключает налоги, скидки, возвраты, разные сроки оплаты и ликвидацию остатков. Денежный результат показывает поток денег по запуску. Остатки оценены по производственной себестоимости.</p>
+      </div>
+    </details>
+  </main>
+
+  <footer class="shell footer">
+    <span>Тиражометр</span>
+    <span>Симулятор запуска небольших коллекций</span>
+  </footer>
+</body>
+</html>
